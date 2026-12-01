@@ -293,7 +293,7 @@ async def list_datasets(  # noqa: PLR0913, C901
     )
 
     if data_id:
-        matching_filter.bindparams(bindparam("data_ids", expanding=True))
+        matching_filter = matching_filter.bindparams(bindparam("data_ids", expanding=True))
     result = await expdb_db.execute(
         matching_filter,
         params=parameters,
