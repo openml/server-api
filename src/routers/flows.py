@@ -74,6 +74,7 @@ async def get_flow(
         id=flow.id,
         uploader_id=flow.uploader,
         name=flow.name,
+        custom_name=flow.custom_name,
         class_name=flow.class_name,
         version=flow.version,
         external_version=flow.external_version,

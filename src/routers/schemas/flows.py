@@ -15,8 +15,8 @@ class Parameter(BaseModel):
 
     name: str
     default_value: Any
-    data_type: str
-    description: str
+    data_type: str | None
+    description: str | None
 
 
 class Flow(BaseModel):
@@ -25,6 +25,7 @@ class Flow(BaseModel):
     id: Identifier
     uploader_id: Identifier | None = Field(serialization_alias="uploader")
     name: str = Field(max_length=1024)
+    custom_name: str | None = Field(max_length=256)
     class_name: str | None = Field(max_length=256)
     version: int
     external_version: str = Field(max_length=128)
