@@ -49,7 +49,6 @@ async def test_flow_exists_calls_db_correctly(
     mocked_db = mocker.patch(
         "database.flows.get_by_name",
         new_callable=mocker.AsyncMock,
-        return_value=mocker.MagicMock(visibility="public"),
     )
     await flow_exists(name, external_version, expdb_session)
     mocked_db.assert_called_once_with(
@@ -68,7 +67,7 @@ async def test_flow_exists_processes_found(
     mocker: MockerFixture,
     expdb_session: AsyncSession,
 ) -> None:
-    fake_flow = mocker.MagicMock(id=flow_id, visibility="public")
+    fake_flow = mocker.MagicMock(id=flow_id)
     mocker.patch(
         "database.flows.get_by_name",
         new_callable=mocker.AsyncMock,

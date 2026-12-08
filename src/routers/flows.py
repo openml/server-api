@@ -8,8 +8,7 @@ import database.flows
 from core.conversions import str_to_num
 from core.errors import FlowNotFoundError
 from core.types import Identifier
-from database.users import User
-from routers.dependencies import expdb_session, fetch_user
+from routers.dependencies import expdb_session
 from routers.schemas.flows import Flow, Parameter, Subflow
 
 if TYPE_CHECKING:
@@ -18,16 +17,11 @@ if TYPE_CHECKING:
 router = APIRouter(prefix="/flows", tags=["flows"])
 
 
-def _can_read_flow(visibility: str, uploader: Identifier | None, user: User | None) -> bool:
-    return visibility == "public" or (user is not None and user.user_id == uploader)
-
-
 @router.get("/exists/{name}/{external_version}")
 async def flow_exists(
     name: str,
     external_version: str,
     expdb: Annotated[AsyncSession, Depends(expdb_session)],
-    user: Annotated[User | None, Depends(fetch_user)] = None,
 ) -> dict[Literal["flow_id"], int]:
     """Check if a Flow with the name and version exists, if so, return the flow id."""
     flow = await database.flows.get_by_name(
@@ -35,7 +29,7 @@ async def flow_exists(
         external_version=external_version,
         expdb=expdb,
     )
-    if flow is None or not _can_read_flow(flow.visibility, flow.uploader, user):
+    if flow is None:
         msg = f"Flow with name {name} and external version {external_version} not found."
         raise FlowNotFoundError(msg)
     return {"flow_id": flow.id}
@@ -45,11 +39,10 @@ async def flow_exists(
 async def get_flow(
     flow_id: Identifier,
     expdb: Annotated[AsyncSession, Depends(expdb_session)],
-    user: Annotated[User | None, Depends(fetch_user)] = None,
 ) -> Flow:
     """Get a Flow by its identifier."""
     flow = await database.flows.get(flow_id, expdb)
-    if flow is None or not _can_read_flow(flow.visibility, flow.uploader, user):
+    if not flow:
         msg = f"Flow with id {flow_id} not found."
         raise FlowNotFoundError(msg)
 
@@ -73,7 +66,7 @@ async def get_flow(
         subflows.append(  # noqa: PERF401
             Subflow(
                 identifier=subflow.identifier,
-                flow=await get_flow(flow_id=subflow.child_id, expdb=expdb, user=user),
+                flow=await get_flow(flow_id=subflow.child_id, expdb=expdb),
             ),
         )
 

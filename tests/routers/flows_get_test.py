@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING, Any
 
 import deepdiff.diff
 import pytest
-from sqlalchemy import text
 
 from core.conversions import (
     nested_remove_single_element_list,
@@ -14,9 +13,6 @@ from core.types import Identifier
 
 if TYPE_CHECKING:
     import httpx
-    from sqlalchemy.ext.asyncio import AsyncSession
-
-    from tests.conftest import Flow
 
 
 async def test_get_flow_no_subflow(py_api: httpx.AsyncClient) -> None:
@@ -320,24 +316,6 @@ async def test_get_flow_with_subflow(py_api: httpx.AsyncClient) -> None:
     }
     difference = deepdiff.diff.DeepDiff(response.json(), expected, ignore_order=True)
     assert not difference
-
-
-async def test_private_flow_is_hidden_from_anonymous_requests(
-    py_api: httpx.AsyncClient,
-    expdb_session: AsyncSession,
-    flow: Flow,
-) -> None:
-    await expdb_session.execute(
-        text(
-            "UPDATE implementation SET visibility = 'private', custom_name = 'hidden' "
-            "WHERE id = :id"
-        ),
-        {"id": flow.id},
-    )
-    response = await py_api.get(f"/flows/{flow.id}")
-    assert response.status_code == HTTPStatus.NOT_FOUND
-    response = await py_api.get(f"/flows/exists/{flow.name}/{flow.external_version}")
-    assert response.status_code == HTTPStatus.NOT_FOUND
 
 
 async def test_get_flow_with_missing_parameter_metadata(py_api: httpx.AsyncClient) -> None:
