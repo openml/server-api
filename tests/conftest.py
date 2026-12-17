@@ -114,7 +114,7 @@ async def app() -> AsyncIterator[FastAPI]:
         expdb_database=DatabaseConfiguration(database="openml_expdb"),
         development=DevelopmentConfiguration(allow_test_api_keys=True),
         routing=RoutingConfiguration(
-            minio_url="http://minio:9000", server_url="http://php-api:80/"
+            s3_url="http://object-storage:8333", server_url="http://php-api:80/"
         ),
         logging=[LoggingConfiguration(sink="sys.stderr", level="DEBUG")],
     )

@@ -49,7 +49,7 @@ Note that authentication or authorization is required primarily for operations w
 Besides the REST API and the database, the server will also have a number of auxiliary services deployed which support background processes on incoming data:
 
  - An Evaluation Engine analyzes uploaded datasets to compute its "features" and "qualities" , processes uploaded runs to create "evaluations" and creates task splits. Some of these actions update database state (through calling REST API endpoints).
- - A MinIO server server for file storage. The REST API will stores uploaded datasets and runs there (not yet implemented).
+ - A SeaweedFS server for object storage. The REST API will stores uploaded datasets and runs there (not yet implemented).
  - An Elastic Search server (see ["Elasticsearch"](#elasticsearch) below).
  - A service which creates a [Croissant](https://github.com/mlcommons/croissant) metadata file for a new dataset.
  - A service which converts uploaded ARFF datasets to Parquet (to be phased out as ARFF is phased out).
