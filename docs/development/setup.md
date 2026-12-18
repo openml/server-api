@@ -67,7 +67,6 @@ This will spin up 5 services, as defined in the `compose.yaml` file:
  - `docs`: this container serves project documentation at `localhost:8000`.
     These pages are built from the documents in the `docs/` directory of this repository,
     whenever you edit and save a file there, the page will immediately be updated.
- - `elasticsearch`: Elasticsearch, required for the PHP REST API to function.
  - `php-api`: this container serves the old PHP REST API at `localhost:8002`.
     For example, visit [http://localhost:8002/api/v1/json/data/1](http://localhost:8002/api/v1/json/data/1)
     to fetch a JSON description of dataset 1.
@@ -76,18 +75,7 @@ This will spin up 5 services, as defined in the `compose.yaml` file:
     the REST API documentation. Changes to the code in `src/` will be reflected in this
     container.
 
-!!! note
-
-    The PHP REST API needs Elasticsearch. In some cases, it also needs the ES indices to be built.
-    The current set up does not automatically build ES indices, because that takes a long time.
-    The enable building ES indices on startup set `INDEX_ES_DURING_STARTUP=true` in `docker/php/.env`,
-    which will trigger the building of ES indices on the next startup of the PHP API service.
-
 Exposing ports to the host network isn't needed for development, but may be useful to inspect responses directly from the host machine.
-
-!!! note
-
-    On arm-based Macs, you need to enable Rosetta emulation for Docker for the Elasticsearch container to work.
 
 We can now run the full test suite, which takes about 4 minutes:
 
