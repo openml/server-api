@@ -2,8 +2,6 @@ import re
 from http import HTTPStatus
 from typing import TYPE_CHECKING
 
-import pytest
-
 from core.conversions import nested_remove_single_element_list
 from core.types import Identifier
 
@@ -37,11 +35,6 @@ async def assert_tag_response_is_identical(  # noqa: PLR0913
             f"/{php_alias}/untag",
             data={"api_key": api_key, "tag": tag, f"{php_alias}_id": identifier},
         )
-    if (
-        php_response.status_code != HTTPStatus.OK
-        and php_response.json()["error"]["message"] == "An Elastic Search Exception occured."
-    ):
-        pytest.skip("Encountered Elastic Search error.")
 
     entity_plural = f"{entity}s"
     py_response = await py_api.post(
