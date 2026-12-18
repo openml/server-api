@@ -19,32 +19,11 @@ services:
     volumes:
       - .:/docs
 
-  elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:6.8.23
-    platform: "linux/amd64"
-    env_file: docker/elasticsearch/.env
-    healthcheck:
-      test: curl 127.0.0.1:9200/_cluster/health | grep -e "green"
-      start_period: 30s
-      start_interval: 5s
-      timeout: 3s
-      interval: 10s
-    deploy:
-      resources:
-        limits:
-          cpus: '1'
-          memory: 1G
-        reservations:
-          cpus: '0.2'
-          memory: 250M
-
   php-api:
     profiles: ["apis", "all"]
-    image: "openml/php-rest-api:v1.2.4"
+    image: "openml/php-rest-api:v1.3.3"
     env_file: docker/php/.env
     depends_on:
-      elasticsearch:
-        condition: service_healthy
       database:
         condition: service_started
     healthcheck:
