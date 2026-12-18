@@ -60,7 +60,7 @@ or, to expose the services to the host network at the same time:
 docker compose -f compose.yaml -f compose.ports.yaml --profile all up -d
 ```
 
-This will spin up 5 services, as defined in the `compose.yaml` file:
+This will spin up 4 services, as defined in the `compose.yaml` file:
 
  - `database`: this is a mysql database prepopulated with test data.
     By default it is configured to have a root user with password `"ok"`.
