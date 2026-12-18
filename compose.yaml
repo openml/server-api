@@ -25,7 +25,7 @@ services:
     env_file: docker/php/.env
     depends_on:
       database:
-        condition: service_started
+        condition: service_healthy
     healthcheck:
       test: curl 127.0.0.1:80 | grep -e "openml"
       start_period: 30s
@@ -44,4 +44,5 @@ services:
     environment:
       OPENML_REST_API_CONFIG_DIRECTORY: "/config"
     depends_on:
-      - database
+      database:
+        condition: service_healthy
