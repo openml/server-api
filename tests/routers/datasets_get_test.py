@@ -36,7 +36,7 @@ async def test_get_dataset_via_api(py_api: httpx.AsyncClient) -> None:
         "upload_date": "2014-04-06T23:19:24",
         "licence": "Public",
         "url": "http://php-api/data/v1/download/1/anneal.arff",
-        "parquet_url": "http://minio:9000/datasets/0000/0001/dataset_1.pq",
+        "parquet_url": "http://object-storage:8333/datasets/0000/0001/dataset_1.pq",
         "file_id": 1,
         "default_target_attribute": ["class"],
         "version_label": "1",

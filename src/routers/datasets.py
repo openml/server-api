@@ -75,10 +75,10 @@ def _format_parquet_url(dataset: UntypedRow) -> str | None:
     if dataset.format.lower() != DatasetFileFormat.ARFF:
         return None
 
-    minio_base_url = get_config().routing.minio_url
+    s3_base_url = get_config().routing.s3_url
     ten_thousands_prefix = f"{dataset.did // 10_000:04d}"
     padded_id = f"{dataset.did:04d}"
-    return f"{minio_base_url}datasets/{ten_thousands_prefix}/{padded_id}/dataset_{dataset.did}.pq"
+    return f"{s3_base_url}datasets/{ten_thousands_prefix}/{padded_id}/dataset_{dataset.did}.pq"
 
 
 def _format_dataset_url(dataset: UntypedRow) -> str:
