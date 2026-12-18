@@ -22,6 +22,7 @@ async def test_get_flow_no_subflow(py_api: httpx.AsyncClient) -> None:
         "id": 1,
         "uploader": 16,
         "name": "weka.ZeroR",
+        "custom_name": None,
         "class_name": "weka.classifiers.rules.ZeroR",
         "version": 1,
         "external_version": "Weka_3.9.0_12024",
@@ -69,6 +70,7 @@ async def test_get_flow_with_subflow(py_api: httpx.AsyncClient) -> None:
         "id": 3,
         "uploader": 16,
         "name": "weka.JRip",
+        "custom_name": None,
         "class_name": "weka.classifiers.rules.JRip",
         "version": 1,
         "external_version": "Weka_3.9.0_10153",
@@ -170,6 +172,7 @@ async def test_get_flow_with_subflow(py_api: httpx.AsyncClient) -> None:
                     "id": 4,
                     "uploader": 16,
                     "name": "weka.J48",
+                    "custom_name": None,
                     "class_name": "weka.classifiers.trees.J48",
                     "version": 1,
                     "external_version": "Weka_3.9.0_11194",
@@ -315,12 +318,50 @@ async def test_get_flow_with_subflow(py_api: httpx.AsyncClient) -> None:
     assert not difference
 
 
+async def test_get_flow_with_missing_parameter_metadata(py_api: httpx.AsyncClient) -> None:
+    # Parameter `criterion` of flow 22 has no data type or description in the database.
+    response = await py_api.get("/flows/22")
+    assert response.status_code == HTTPStatus.OK
+    flow = response.json()
+    assert flow["custom_name"] == "sklearn.DecisionTreeClassifier"
+    criterion = next(p for p in flow["parameter"] if p["name"] == "criterion")
+    assert criterion["data_type"] is None
+    assert criterion["description"] is None
+
+
+async def test_get_flow_with_subflow_with_missing_parameter_metadata(
+    py_api: httpx.AsyncClient,
+) -> None:
+    # Flow 19 has flow 22 as a subflow.
+    response = await py_api.get("/flows/19")
+    assert response.status_code == HTTPStatus.OK
+    subflow_ids = {subflow["flow"]["id"] for subflow in response.json()["subflows"]}
+    assert subflow_ids == {20, 21, 22}
+
+
 # -- migration test --
 
 
+def _convert_to_php_style(flow: dict[str, Any]) -> dict[str, Any]:
+    """Convert a flow from the Python API to how the PHP API formats it."""
+    # PHP uses [] instead of None for parameter fields and subflow identifiers.
+    for parameter in flow["parameter"]:
+        for field in ("default_value", "data_type", "description"):
+            if parameter[field] is None:
+                parameter[field] = []
+    for subflow in flow["subflows"]:
+        subflow["flow"] = _convert_to_php_style(subflow["flow"])
+        if subflow["identifier"] is None:
+            subflow["identifier"] = []
+    # PHP omits empty fields, and calls subflows "component".
+    flow["component"] = flow.pop("subflows")
+    return {key: value for key, value in flow.items() if value not in (None, [])}
+
+
+# Flows 110 and 206 do not exist in the test database.
 @pytest.mark.parametrize(
     "flow_id",
-    range(1, 16),
+    sorted(set(range(1, 374)) - {110, 206}),
 )
 async def test_get_flow_equal(
     flow_id: Identifier, py_api: httpx.AsyncClient, php_api: httpx.AsyncClient
@@ -331,25 +372,7 @@ async def test_get_flow_equal(
     )
     assert py_response.status_code == HTTPStatus.OK
 
-    py_json = py_response.json()
-
-    # PHP sets parameter default value to [], None is more appropriate, omission is considered
-    # Similar for the default "identifier" of subflows.
-    # Subflow field (old: component) is omitted if empty
-    def convert_flow_naming_and_defaults(flow: dict[str, Any]) -> dict[str, Any]:
-        for parameter in flow["parameter"]:
-            if parameter["default_value"] is None:
-                parameter["default_value"] = []
-        for subflow in flow["subflows"]:
-            subflow["flow"] = convert_flow_naming_and_defaults(subflow["flow"])
-            if subflow["identifier"] is None:
-                subflow["identifier"] = []
-        flow["component"] = flow.pop("subflows")
-        if flow["component"] == []:
-            flow.pop("component")
-        return flow
-
-    py_json = convert_flow_naming_and_defaults(py_json)
+    py_json = _convert_to_php_style(py_response.json())
     py_json = nested_remove_single_element_list(py_json)
 
     php_json = php_response.json()["flow"]

@@ -190,6 +190,10 @@ Old-style "legacy" studies which are solely based on tags are no longer supporte
 
 ### Flows
 
+#### `GET /flows/{id}`
+Parameter fields without a value (`default_value`, `data_type`, `description`) are `null` instead of `[]`.
+Empty fields like `custom_name`, `dependencies`, or `tag` are returned as `null` or `[]` instead of being omitted.
+
 #### `GET /flow/exists/{name}/{external_version}/`
 Behavior has changed slightly. When a flow is found:
 
