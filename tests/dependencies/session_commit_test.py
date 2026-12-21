@@ -14,9 +14,9 @@ import httpx
 import pytest
 from fastapi import Depends, FastAPI
 
-from routers.dependencies import expdb_session, fetch_user, userdb_session
+from routers.dependencies import _expdb_session, _userdb_session
 
-SESSION_DEPENDENCIES = (expdb_session, userdb_session, fetch_user)
+SESSION_DEPENDENCIES = (_expdb_session, _userdb_session)
 SOURCE_DIRECTORY = Path(__file__).parents[2] / "src"
 
 
