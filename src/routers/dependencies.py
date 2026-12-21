@@ -16,16 +16,34 @@ from database.engine import expdb_database, user_database
 from database.users import APIKey, User
 
 
-async def expdb_session() -> AsyncIterator[AsyncSession]:
+async def _expdb_session() -> AsyncIterator[AsyncSession]:
     engine = expdb_database()
     async with AsyncSession(engine) as session, session.begin():
         yield session
 
 
-async def userdb_session() -> AsyncIterator[AsyncSession]:
+# FastAPI 0.118 made default dependencies request scoped, which means their clean
+# up code is called *after* the response is sent. For database dependencies,
+# this means that their data is committed only after the response is sent.
+# While we could make all users of _expdb_session and _userdb_session require them
+# to specify they are function scoped, since its default desired behavior we instead
+# provide a wrapper in expdb_session and userdb_session which automates that for us.
+async def expdb_session(
+    session: Annotated[AsyncSession, Depends(_expdb_session, scope="function")],
+) -> AsyncSession:
+    return session
+
+
+async def _userdb_session() -> AsyncIterator[AsyncSession]:
     engine = user_database()
     async with AsyncSession(engine) as session, session.begin():
         yield session
+
+
+async def userdb_session(
+    session: Annotated[AsyncSession, Depends(_userdb_session, scope="function")],
+) -> AsyncSession:
+    return session
 
 
 async def fetch_user(
