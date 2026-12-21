@@ -21,9 +21,6 @@ dependencies = [
     "sqlalchemy[asyncio]",
     "mysqlclient",
     "aiomysql",
-    # pymysql is a dependency of aiomysql, but newer pymysql
-    # breaks aiomysql: https://github.com/aio-libs/aiomysql/issues/1104
-    "pymysql<1.2.4",
     "python_dotenv",
     "xmltodict",
 ]
