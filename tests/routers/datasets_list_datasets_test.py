@@ -77,6 +77,8 @@ async def test_list_data_identical(
         kwargs.setdefault("pagination", {})["limit"] = limit
     if offset is not None:
         kwargs.setdefault("pagination", {})["offset"] = offset
+    if kwargs.get("status", False) is None:
+        kwargs.pop("status")
 
     py_response, php_response = await asyncio.gather(
         py_api.post(f"/datasets/list{api_key_query}", json=kwargs),

@@ -1,5 +1,5 @@
 import contextlib
-import datetime
+import datetime as dt
 import json
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterable, Iterator
 from pathlib import Path
@@ -114,7 +114,7 @@ async def app() -> AsyncIterator[FastAPI]:
         expdb_database=DatabaseConfiguration(database="openml_expdb"),
         development=DevelopmentConfiguration(allow_test_api_keys=True),
         routing=RoutingConfiguration(
-            minio_url="http://minio:9000", server_url="http://php-api:80/"
+            s3_url="http://object-storage:8333", server_url="http://php-api:80/"
         ),
         logging=[LoggingConfiguration(sink="sys.stderr", level="DEBUG")],
     )
@@ -245,7 +245,7 @@ async def dataset_factory(
             params={
                 "dataset_id": dataset_id,
                 "creator": creator,
-                "now": datetime.datetime.now(tz=datetime.UTC),
+                "now": dt.datetime.now(tz=dt.UTC),
                 "name": f"dataset-name-{dataset_id}",
             },
         )

@@ -4,6 +4,7 @@ Qualities are computed meta-features of datasets, such as the number of rows or 
 Qualities are computed automatically by an evaluation engine, they are not provided by users.
 """
 
+import html
 from typing import TYPE_CHECKING, Annotated, Literal
 
 from fastapi import APIRouter, Depends
@@ -62,7 +63,7 @@ async def get_qualities(
         raise DatasetNotProcessedError(msg, code=363)
 
     if processing.error:
-        msg = processing.error.strip() or "Error occurred during processing."
+        msg = html.unescape(processing.error.strip()) or "Error occurred during processing."
         raise DatasetProcessingError(msg, code=364)
 
     qualities = await database.qualities.get_for_dataset(dataset_id, expdb)

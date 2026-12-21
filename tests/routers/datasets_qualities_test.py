@@ -1,4 +1,5 @@
 import asyncio
+import html
 import re
 from http import HTTPStatus
 from typing import TYPE_CHECKING
@@ -192,6 +193,9 @@ def _assert_get_quality_error_dataset_process_error(
     assert py_error["code"] == php_error["code"]
     assert php_error["message"] == "Dataset processed with error"
     assert py_error["title"] == "Dataset Processing Error"
-    # The PHP can add some additional unnecessary escapes.
-    assert py_error["detail"][:30] == php_error["additional_information"][:30]
-    assert py_error["detail"][-30:] == php_error["additional_information"][-30:]
+    # The PHP can add some additional unnecessary escapes, and sometimes escapes
+    # escape sequences multiple times (an escaped string is stored in the database,
+    # which contain & or other non-HTML safe symbols, which get escaped again when
+    # returned to the client)
+    php_error = html.unescape(html.unescape(php_error["additional_information"]))
+    assert py_error["detail"] == php_error

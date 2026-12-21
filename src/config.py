@@ -87,7 +87,7 @@ class DevelopmentConfiguration(BaseModel, frozen=True):
 
 class RoutingConfiguration(BaseModel, frozen=True):
     root_path: str = Field(default="", description="Path prefix under which the service is hosted.")
-    minio_url: AnyUrl = Field(description="URL to the MinIO server or service")
+    s3_url: AnyUrl = Field(description="URL to the s3 object storage server or service")
     server_url: AnyUrl = Field(
         description="URL to this server (excluding the path prefix of `fastapi.root_path`).",
     )

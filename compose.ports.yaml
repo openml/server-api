@@ -7,11 +7,6 @@ services:
     ports:
       - "8000:8000"
 
-  elasticsearch:
-    ports:
-      - "9200:9200"
-      - "9300:9300"
-
   php-api:
     ports:
       - "8002:80"
