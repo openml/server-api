@@ -115,7 +115,7 @@ async def tag_dataset_new(
     identifier: Annotated[Identifier, Path()],
     tag: Annotated[TagString, Body(embed=True)],
     user: Annotated[User, Depends(fetch_user_or_raise)],
-    expdb: Annotated[AsyncSession, Depends(expdb_session)],
+    expdb: Annotated[AsyncSession, Depends(expdb_session, scope="function")],
 ) -> None:
     """Add a tag to the dataset, this tag is publicly visible to all users."""
     try:
