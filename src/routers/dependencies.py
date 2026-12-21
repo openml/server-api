@@ -16,16 +16,28 @@ from database.engine import expdb_database, user_database
 from database.users import APIKey, User
 
 
-async def expdb_session() -> AsyncIterator[AsyncSession]:
+async def _expdb_session() -> AsyncIterator[AsyncSession]:
     engine = expdb_database()
     async with AsyncSession(engine) as session, session.begin():
         yield session
 
 
-async def userdb_session() -> AsyncIterator[AsyncSession]:
+async def expdb_session(
+    session: Annotated[AsyncSession, Depends(_expdb_session, scope="function")],
+) -> AsyncSession:
+    return session
+
+
+async def _userdb_session() -> AsyncIterator[AsyncSession]:
     engine = user_database()
     async with AsyncSession(engine) as session, session.begin():
         yield session
+
+
+async def userdb_session(
+    session: Annotated[AsyncSession, Depends(_userdb_session, scope="function")],
+) -> AsyncSession:
+    return session
 
 
 async def fetch_user(

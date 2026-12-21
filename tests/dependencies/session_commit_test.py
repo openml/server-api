@@ -23,9 +23,9 @@ SOURCE_DIRECTORY = Path(__file__).parents[2] / "src"
 @pytest.mark.parametrize(
     ("scope", "expected_sequence"),
     [
-        ("function", ["start", "function", "end", "response"]),
-        ("request", ["start", "function", "response", "end"]),
-        (None, ["start", "function", "response", "end"]),  # default should be request scope
+        ("function", ["start", "foo", "end", "response"]),
+        ("request", ["start", "foo", "response", "end"]),
+        (None, ["start", "foo", "response", "end"]),  # default should be request scope
     ],
 )
 async def test_teardown_before_response(scope: str | None, expected_sequence: list[str]) -> None:
@@ -42,7 +42,7 @@ async def test_teardown_before_response(scope: str | None, expected_sequence: li
 
     events = []
 
-    async def record() -> AsyncGenerator[None]:
+    async def dependency() -> AsyncGenerator[None]:
         events.append("start")
         yield
         events.append("end")
@@ -50,8 +50,8 @@ async def test_teardown_before_response(scope: str | None, expected_sequence: li
     app = FastAPI()
 
     @app.get("/foo")
-    def foo(_: Annotated[None, Depends(record, scope=scope)]) -> None:
-        events.append("function")
+    def foo(_: Annotated[None, Depends(dependency, scope=scope)]) -> None:
+        events.append("foo")
 
     async def spy(
         scope: MutableMapping[str, Any],
