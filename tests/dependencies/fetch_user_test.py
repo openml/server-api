@@ -46,7 +46,10 @@ async def test_fetch_user_invalid_key_format_raises(py_api: httpx.AsyncClient) -
     response = await py_api.post(
         "/datasets/1/tags", json={"tag": "test"}, headers={"X-API-Key": "foo"}
     )
-    assert response.status_code == HTTPStatus.PRECONDITION_FAILED
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_CONTENT
+    assert response.json()["type"] == "https://openml.org/problems/validation-error"
+    assert response.json()["errors"][0]["input"] == "foo"
+    assert response.json()["errors"][0]["loc"] == ["header", "X-API-Key"]
 
 
 async def test_fetch_user_or_raise_raises_if_no_user() -> None:

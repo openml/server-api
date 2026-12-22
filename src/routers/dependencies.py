@@ -7,7 +7,7 @@ from collections.abc import AsyncGenerator, AsyncIterator
 from typing import Annotated
 
 from fastapi import Depends
-from fastapi.exceptions import EndpointContext, RequestValidationError
+from fastapi.exceptions import RequestValidationError
 from fastapi.security import APIKeyHeader
 from loguru import logger
 from pydantic import BaseModel, Field
@@ -63,11 +63,16 @@ async def fetch_user(
         yield None
         return
 
-    if not is_valid_api_key_format(api_key):
+    if api_key is not None and not is_valid_api_key_format(api_key):
         raise RequestValidationError(
-            errors=[],
-            body=None,
-            endpoint_ctx=EndpointContext(function="fetch_user", file=__file__),
+            errors=[
+                {
+                    "type": "string_pattern_mismatch",
+                    "loc": ("header", "X-API-Key"),
+                    "msg": "Input should be a 32 character hexidecimal string.",
+                    "input": api_key,
+                },
+            ],
         )
 
     user = await User.fetch(api_key, user_data)

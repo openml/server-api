@@ -7,6 +7,8 @@ https://pytest-xdist.readthedocs.io/en/latest/known-limitations.html#order-and-a
 """
 
 import string
+from http import HTTPStatus
+from typing import TYPE_CHECKING
 
 import pytest
 from pydantic import TypeAdapter, ValidationError
@@ -14,6 +16,9 @@ from pydantic import TypeAdapter, ValidationError
 from core.types import CasualString, Identifier, TagString
 
 _identifier = TypeAdapter(Identifier)
+
+if TYPE_CHECKING:
+    import httpx
 
 
 def test_identifier_accepts_positive_integer() -> None:
@@ -82,3 +87,11 @@ def test_casual_string_accepts_valid(string: str) -> None:
 def test_casual_string_rejects_invalid(string: str) -> None:
     with pytest.raises(ValidationError):
         _casual_string.validate_strings(string)
+
+
+async def test_validation_error_response(py_api: httpx.AsyncClient) -> None:
+    response = await py_api.get("/datasets/foo")
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_CONTENT
+    assert response.json()["type"] == "https://openml.org/problems/validation-error"
+    assert response.json()["errors"][0]["input"] == "foo"
+    assert response.json()["errors"][0]["loc"] == ["path", "dataset_id"]

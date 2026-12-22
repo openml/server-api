@@ -4,7 +4,6 @@ import re
 from enum import IntEnum
 from typing import TYPE_CHECKING, Annotated, Self
 
-from pydantic import AfterValidator
 from sqlalchemy import text
 
 from config import get_config
@@ -20,21 +19,16 @@ api_key_pattern_with_test = re.compile(r"^([0-9a-fA-F]{32}|normaluser|normaluser
 
 
 @functools.cache
-def is_valid_api_key_format(key: str) -> str:
+def is_valid_api_key_format(key: str) -> bool:
     """Raise ValueError if key is not valid, return key otherwise."""
     pattern = api_key_pattern
     if get_config().development.allow_test_api_keys:
         pattern = api_key_pattern_with_test
-    if not pattern.match(key):
-        msg = f"API key {key!r} format is not valid."
-        raise ValueError(msg)
-    return key
+    return pattern.match(key) is not None
 
 
-APIKey = Annotated[
-    str,
-    AfterValidator(is_valid_api_key_format),
-]
+# Type is enforced in `fetch_user` through `is_valid_api_key_format`
+APIKey = Annotated[str, "A 32 character hexidecimal string"]
 
 
 class UserGroup(IntEnum):
