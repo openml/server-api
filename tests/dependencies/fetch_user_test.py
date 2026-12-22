@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     ],
 )
 async def test_fetch_user(api_key: str, user: User, userdb_session: AsyncSession) -> None:
-    async with aclosing(fetch_user(api_key, user_data=userdb_session)) as agen:
+    async with aclosing(fetch_user(api_key=api_key, user_data=userdb_session)) as agen:
         db_user = await anext(agen)
     assert isinstance(db_user, User)
     assert db_user.user_id == user.user_id
@@ -31,7 +31,7 @@ async def test_fetch_user(api_key: str, user: User, userdb_session: AsyncSession
 
 
 async def test_fetch_user_no_key_no_user() -> None:
-    async with aclosing(fetch_user(api_key=None)) as agen:
+    async with aclosing(fetch_user(api_key=None, user_data=None)) as agen:  # type: ignore[arg-type]
         assert await anext(agen) is None
 
 

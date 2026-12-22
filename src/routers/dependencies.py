@@ -57,14 +57,14 @@ async def userdb_session(
 
 
 async def fetch_user(
+    user_data: Annotated[AsyncSession, Depends(userdb_session)],
     api_key: Annotated[str | None, Depends(api_key_scheme)] = None,
-    user_data: Annotated[AsyncSession | None, Depends(userdb_session)] = None,
 ) -> AsyncGenerator[User | None]:
-    if not (api_key and user_data):
+    if api_key is None:
         yield None
         return
 
-    if api_key is not None and not is_valid_api_key_format(api_key):
+    if not is_valid_api_key_format(api_key):
         raise RequestValidationError(
             errors=[
                 {
