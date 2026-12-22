@@ -78,9 +78,10 @@ async def log_request_duration(
 def _sanitize_headers_for_logging(headers: Headers) -> dict[str, str]:
     """Remove or mask sensitive information from HTTP headers."""
     copy = dict(headers.items())
-    if API_KEY_HEADER_FIELD in copy:
+    api_field = API_KEY_HEADER_FIELD.lower()
+    if api_field in copy:
         # the number of characters to keep is chosen for no particular reason
-        copy[API_KEY_HEADER_FIELD] = "*" * 28 + copy[API_KEY_HEADER_FIELD][28:]
+        copy[api_field] = "*" * 28 + copy[api_field][28:]
     return copy
 
 
