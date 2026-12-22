@@ -48,8 +48,9 @@ async def test_dataset_tag_new_json(
 ) -> None:
     dataset_id = await dataset_factory()
     response = await py_api.post(
-        f"/datasets/{dataset_id}/tags?api_key={ApiKey.SOME_USER}",
+        f"/datasets/{dataset_id}/tags",
         json={"tag": "test"},
+        headers={"X-API-Key": ApiKey.SOME_USER},
     )
     assert response.status_code == HTTPStatus.NO_CONTENT, response.json()
     assert not response.content

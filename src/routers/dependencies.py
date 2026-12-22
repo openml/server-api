@@ -7,6 +7,7 @@ from collections.abc import AsyncGenerator, AsyncIterator
 from typing import Annotated
 
 from fastapi import Depends
+from fastapi.security import APIKeyHeader
 from loguru import logger
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,6 +15,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from core.errors import AuthenticationFailedError, AuthenticationRequiredError
 from database.engine import expdb_database, user_database
 from database.users import APIKey, User
+
+api_key_scheme = APIKeyHeader(
+    name="X-API-Key",
+    scheme_name="API Key",
+    description="OpenML API key for the user account.",
+    auto_error=False,
+)
 
 
 async def _expdb_session() -> AsyncIterator[AsyncSession]:
@@ -47,7 +55,7 @@ async def userdb_session(
 
 
 async def fetch_user(
-    api_key: APIKey | None = None,
+    api_key: Annotated[APIKey | None, Depends(api_key_scheme)] = None,
     user_data: Annotated[AsyncSession | None, Depends(userdb_session)] = None,
 ) -> AsyncGenerator[User | None]:
     if not (api_key and user_data):
