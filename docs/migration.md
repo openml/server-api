@@ -7,6 +7,7 @@ largely functioning the same way. However, there are a few major deviations:
  * Restriction or expansion of input types as appropriate.
  * Standardizing authentication and access messages, and consistently execute those checks
   before fetching data or providing error messages about the data.
+ * Authentication is handled through the HTTP headers.
  * Errors are returned in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html) standard, and HTTP status codes may be changed to be more semantically appropriate.
 
 The list above is not exhaustive. Minor changes include, for example, bug fixes and the removal of unnecessary nesting.
@@ -82,6 +83,16 @@ For incorrect input (e.g., providing a string instead of an integer identifier):
 
     There are endpoints which previously did not validate input, but now enforce input constraints.
     Constraints for each endpoint parameter are documented in the API docs.
+
+## Authentication
+
+For endpoints that require authentication, the API key should now be specified through a `X-API-Key` field in the HTTP header.
+
+
+```diff title="Authentication"
+- curl https://www.openml.org/api/v1/xml/data/1?api_key=YOUR_API_KEY
++ curl https://www.openml.org/api/v2/datasets/1 -H 'X-API-Key: YOUR_API_KEY'
+```
 
 ## Endpoint Specific Notes
 
