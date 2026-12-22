@@ -20,7 +20,7 @@ api_key_pattern_with_test = re.compile(r"^([0-9a-fA-F]{32}|normaluser|normaluser
 
 
 @functools.cache
-def is_valid_api_key(key: str) -> str:
+def is_valid_api_key_format(key: str) -> str:
     """Raise ValueError if key is not valid, return key otherwise."""
     pattern = api_key_pattern
     if get_config().development.allow_test_api_keys:
@@ -33,7 +33,7 @@ def is_valid_api_key(key: str) -> str:
 
 APIKey = Annotated[
     str,
-    AfterValidator(is_valid_api_key),
+    AfterValidator(is_valid_api_key_format),
 ]
 
 

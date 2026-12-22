@@ -1,4 +1,5 @@
 from contextlib import aclosing
+from http import HTTPStatus
 from typing import TYPE_CHECKING
 
 import pytest
@@ -9,6 +10,7 @@ from routers.dependencies import fetch_user, fetch_user_or_raise
 from tests.users import ADMIN_USER, OWNER_USER, SOME_USER, ApiKey
 
 if TYPE_CHECKING:
+    import httpx
     from sqlalchemy.ext.asyncio import AsyncSession
 
 
@@ -37,6 +39,14 @@ async def test_fetch_user_invalid_key_raises(userdb_session: AsyncSession) -> No
     with pytest.raises(AuthenticationFailedError):
         async with aclosing(fetch_user(api_key=ApiKey.INVALID, user_data=userdb_session)) as agen:
             await anext(agen)
+
+
+async def test_fetch_user_invalid_key_format_raises(py_api: httpx.AsyncClient) -> None:
+    # could use any endpoint that requires authentication
+    response = await py_api.post(
+        "/datasets/1/tags", json={"tag": "test"}, headers={"X-API-Key": "foo"}
+    )
+    assert response.status_code == HTTPStatus.PRECONDITION_FAILED
 
 
 async def test_fetch_user_or_raise_raises_if_no_user() -> None:

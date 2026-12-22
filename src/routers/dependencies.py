@@ -7,6 +7,7 @@ from collections.abc import AsyncGenerator, AsyncIterator
 from typing import Annotated
 
 from fastapi import Depends
+from fastapi.exceptions import EndpointContext, RequestValidationError
 from fastapi.security import APIKeyHeader
 from loguru import logger
 from pydantic import BaseModel, Field
@@ -14,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.errors import AuthenticationFailedError, AuthenticationRequiredError
 from database.engine import expdb_database, user_database
-from database.users import APIKey, User
+from database.users import User, is_valid_api_key_format
 
 api_key_scheme = APIKeyHeader(
     name="X-API-Key",
@@ -55,12 +56,19 @@ async def userdb_session(
 
 
 async def fetch_user(
-    api_key: Annotated[APIKey | None, Depends(api_key_scheme)] = None,
+    api_key: Annotated[str | None, Depends(api_key_scheme)] = None,
     user_data: Annotated[AsyncSession | None, Depends(userdb_session)] = None,
 ) -> AsyncGenerator[User | None]:
     if not (api_key and user_data):
         yield None
         return
+
+    if not is_valid_api_key_format(api_key):
+        raise RequestValidationError(
+            errors=[],
+            body=None,
+            endpoint_ctx=EndpointContext(function="fetch_user", file=__file__),
+        )
 
     user = await User.fetch(api_key, user_data)
     masked_key = api_key[-4:]
