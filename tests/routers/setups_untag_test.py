@@ -35,8 +35,9 @@ async def test_setup_untag_api_success(
     )
 
     response = await py_api.post(
-        f"/setup/untag?api_key={ApiKey.SOME_USER}",
+        "/setup/untag",
         json={"setup_id": 1, "tag": tag},
+        headers={"X-API-Key": ApiKey.SOME_USER},
     )
 
     assert response.status_code == HTTPStatus.OK
@@ -157,8 +158,9 @@ async def test_setup_untag_response_is_identical_when_tag_exists(
     # no commit needed and rolled back at the end of the test
     async with temporary_tags(table="setup_tag", tags=all_tags, identifier=setup_id):
         py_response = await py_api.post(
-            f"/setup/untag?api_key={api_key}",
+            "/setup/untag",
             json={"setup_id": setup_id, "tag": tag},
+            headers={"X-API-Key": api_key},
         )
 
     if py_response.status_code == HTTPStatus.OK:

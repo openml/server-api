@@ -76,7 +76,7 @@ async def test_delete_user_api_success_self_delete(
 
     response = await py_api.delete(
         f"/users/{disposable_user.user_id}",
-        params={"api_key": disposable_user.api_key},
+        headers={"X-API-Key": disposable_user.api_key},
     )
     assert response.status_code == HTTPStatus.NO_CONTENT
     assert response.content == b""
@@ -101,7 +101,7 @@ async def test_delete_user_api_success_admin_deletes_disposable_user(
 ) -> None:
     response = await py_api.delete(
         f"/users/{disposable_user.user_id}",
-        params={"api_key": ApiKey.ADMIN},
+        headers={"X-API-Key": ApiKey.ADMIN},
     )
     assert response.status_code == HTTPStatus.NO_CONTENT
     assert response.content == b""

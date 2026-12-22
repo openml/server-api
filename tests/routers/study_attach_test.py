@@ -28,8 +28,9 @@ async def _attach_tasks_to_study(
         params={"study_id": study_id},
     )
     return await py_api.post(
-        f"/studies/attach?api_key={api_key}",
+        "/studies/attach",
         json={"study_id": study_id, "entity_ids": task_ids},
+        headers={"X-API-Key": api_key},
     )
 
 

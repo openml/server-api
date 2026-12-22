@@ -30,8 +30,9 @@ async def test_setup_tag_api_success(
 ) -> None:
     tag = "setup_tag_via_http"
     response = await py_api.post(
-        f"/setup/tag?api_key={ApiKey.SOME_USER}",
+        "/setup/tag",
         json={"setup_id": 1, "tag": tag},
+        headers={"X-API-Key": ApiKey.SOME_USER},
     )
 
     assert response.status_code == HTTPStatus.OK

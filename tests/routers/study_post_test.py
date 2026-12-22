@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 @pytest.mark.mut
 async def test_create_task_study(py_api: httpx.AsyncClient) -> None:
     response = await py_api.post(
-        f"/studies?api_key={ApiKey.SOME_USER}",
+        "/studies",
         json={
             "name": "Test Study",
             "alias": "test-study",
@@ -22,6 +22,7 @@ async def test_create_task_study(py_api: httpx.AsyncClient) -> None:
             "tasks": [1, 2, 3],
             "runs": [],
         },
+        headers={"X-API-Key": ApiKey.SOME_USER},
     )
     assert response.status_code == HTTPStatus.OK
     body = response.json()

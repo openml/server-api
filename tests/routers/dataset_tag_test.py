@@ -30,8 +30,9 @@ async def test_dataset_tag_requires_authorization(py_api: httpx.AsyncClient) -> 
 async def test_dataset_tag_json(py_api: httpx.AsyncClient, dataset_factory: DatasetFactory) -> None:
     dataset_id = await dataset_factory()
     response = await py_api.post(
-        f"/datasets/tag?api_key={ApiKey.SOME_USER}",
+        "/datasets/tag",
         json={"data_id": dataset_id, "tag": "test"},
+        headers={"X-API-Key": ApiKey.SOME_USER},
     )
     assert response.status_code == HTTPStatus.OK
     expected_json = {

@@ -38,8 +38,9 @@ async def assert_tag_response_is_identical(  # noqa: PLR0913
 
     entity_plural = f"{entity}s"
     py_response = await py_api.post(
-        f"/{entity_plural}/tag?api_key={api_key}",
+        f"/{entity_plural}/tag",
         json={f"{php_alias}_id": identifier, "tag": tag},
+        headers={"X-API-Key": api_key},
     )
 
     # RFC 9457: Tag conflict now returns 409 (CONFLICT) instead of 500 (INTERNAL SERVER ERROR)
