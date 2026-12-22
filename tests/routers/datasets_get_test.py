@@ -284,7 +284,7 @@ async def test_private_dataset_owner_access(
 ) -> None:
     [private_dataset] = tests.constants.PRIVATE_DATASET_ID
     py_response, php_response = await asyncio.gather(
-        py_api.get(f"/datasets/{private_dataset}?api_key={api_key}"),
+        py_api.get(f"/datasets/{private_dataset}", headers={"X-API-Key": api_key}),
         php_api.get(f"/data/{private_dataset}?api_key={api_key}"),
     )
     assert php_response.status_code == HTTPStatus.OK

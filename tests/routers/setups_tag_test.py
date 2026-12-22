@@ -124,8 +124,9 @@ async def test_setup_tag_response_is_identical_when_tag_doesnt_exist(  # noqa: P
 
     async with temporary_tags(table="setup_tag", tags=other_tags, identifier=setup_id):
         py_response = await py_api.post(
-            f"/setup/tag?api_key={api_key}",
+            "/setup/tag",
             json={"setup_id": setup_id, "tag": tag},
+            headers={"X-API-Key": api_key},
         )
 
     assert py_response.status_code == HTTPStatus.OK
@@ -156,8 +157,9 @@ async def test_setup_tag_response_is_identical_setup_doesnt_exist(
             data={"api_key": api_key, "tag": tag, "setup_id": setup_id},
         ),
         py_api.post(
-            f"/setup/tag?api_key={api_key}",
+            "/setup/tag",
             json={"setup_id": setup_id, "tag": tag},
+            headers={"X-API-Key": api_key},
         ),
     )
 
@@ -189,8 +191,9 @@ async def test_setup_tag_response_is_identical_tag_already_exists(
                 data={"api_key": api_key, "tag": tag, "setup_id": setup_id},
             ),
             py_api.post(
-                f"/setup/tag?api_key={api_key}",
+                "/setup/tag",
                 json={"setup_id": setup_id, "tag": tag},
+                headers={"X-API-Key": api_key},
             ),
         )
 

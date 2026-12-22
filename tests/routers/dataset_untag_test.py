@@ -219,7 +219,7 @@ async def test_dataset_untag_tag_not_owned_is_identical(
         py_response = await py_api.post(
             "/datasets/untag",
             json={"tag": tag, "data_id": dataset_id},
-            headers={"X-API-Key": ApiKey.OWNER_USER},
+            headers={"X-API-Key": ApiKey.SOME_USER},
         )
 
     assert py_response.status_code == HTTPStatus.FORBIDDEN

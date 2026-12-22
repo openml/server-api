@@ -24,11 +24,12 @@ if TYPE_CHECKING:
     ids=["no authentication", "invalid key"],
 )
 async def test_task_tag_rejects_unauthorized(key: ApiKey, py_api: httpx.AsyncClient) -> None:
-    apikey = "" if key is None else f"?api_key={key}"
+    headers = {} if key is None else {"X-API-Key": key}
     any_task_id = 1
     response = await py_api.post(
-        f"/tasks/tag{apikey}",
+        "/tasks/tag",
         json={"task_id": any_task_id, "tag": "test"},
+        headers=headers,
     )
     assert response.status_code == HTTPStatus.UNAUTHORIZED
 

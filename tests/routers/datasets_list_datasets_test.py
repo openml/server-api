@@ -59,6 +59,7 @@ async def test_list_data_identical(
 
     api_key = kwargs.pop("api_key")
     api_key_query = f"?api_key={api_key}" if api_key else ""
+    headers = {"X-API-Key": api_key} if api_key else {}
 
     # old style `/data/filter` encodes all filters as a path
     query = [
@@ -81,7 +82,7 @@ async def test_list_data_identical(
         kwargs.pop("status")
 
     py_response, php_response = await asyncio.gather(
-        py_api.post(f"/datasets/list{api_key_query}", json=kwargs),
+        py_api.post("/datasets/list", json=kwargs, headers=headers),
         php_api.get(uri),
     )
 

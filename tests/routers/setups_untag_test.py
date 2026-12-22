@@ -202,8 +202,9 @@ async def test_setup_untag_response_is_identical_setup_doesnt_exist(
             data={"api_key": api_key, "tag": tag, "setup_id": setup_id},
         ),
         py_api.post(
-            f"/setup/untag?api_key={api_key}",
+            "/setup/untag",
             json={"setup_id": setup_id, "tag": tag},
+            headers={"X-API-Key": api_key},
         ),
     )
 
@@ -231,8 +232,9 @@ async def test_setup_untag_response_is_identical_tag_doesnt_exist(
             data={"api_key": api_key, "tag": tag, "setup_id": setup_id},
         ),
         py_api.post(
-            f"/setup/untag?api_key={api_key}",
+            "/setup/untag",
             json={"setup_id": setup_id, "tag": tag},
+            headers={"X-API-Key": api_key},
         ),
     )
 
