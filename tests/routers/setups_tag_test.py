@@ -9,6 +9,7 @@ import pytest
 from sqlalchemy import text
 
 from core.errors import SetupNotFoundError, TagAlreadyExistsError
+from routers.dependencies import API_KEY_HEADER_FIELD
 from routers.setups import tag_setup
 from tests.users import SOME_USER, ApiKey
 
@@ -32,7 +33,7 @@ async def test_setup_tag_api_success(
     response = await py_api.post(
         "/setup/tag",
         json={"setup_id": 1, "tag": tag},
-        headers={"X-API-Key": ApiKey.SOME_USER},
+        headers={API_KEY_HEADER_FIELD: ApiKey.SOME_USER},
     )
 
     assert response.status_code == HTTPStatus.OK
@@ -126,7 +127,7 @@ async def test_setup_tag_response_is_identical_when_tag_doesnt_exist(  # noqa: P
         py_response = await py_api.post(
             "/setup/tag",
             json={"setup_id": setup_id, "tag": tag},
-            headers={"X-API-Key": api_key},
+            headers={API_KEY_HEADER_FIELD: api_key},
         )
 
     assert py_response.status_code == HTTPStatus.OK
@@ -159,7 +160,7 @@ async def test_setup_tag_response_is_identical_setup_doesnt_exist(
         py_api.post(
             "/setup/tag",
             json={"setup_id": setup_id, "tag": tag},
-            headers={"X-API-Key": api_key},
+            headers={API_KEY_HEADER_FIELD: api_key},
         ),
     )
 
@@ -193,7 +194,7 @@ async def test_setup_tag_response_is_identical_tag_already_exists(
             py_api.post(
                 "/setup/tag",
                 json={"setup_id": setup_id, "tag": tag},
-                headers={"X-API-Key": api_key},
+                headers={API_KEY_HEADER_FIELD: api_key},
             ),
         )
 

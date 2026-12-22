@@ -8,6 +8,7 @@ from core.types import Identifier
 from database.datasets import get_tags_for
 from database.users import User
 from routers.datasets import tag_dataset
+from routers.dependencies import API_KEY_HEADER_FIELD
 from tests import constants
 from tests.conftest import DatasetFactory
 from tests.routers.tag_test_helper import assert_tag_response_is_identical
@@ -32,7 +33,7 @@ async def test_dataset_tag_json(py_api: httpx.AsyncClient, dataset_factory: Data
     response = await py_api.post(
         "/datasets/tag",
         json={"data_id": dataset_id, "tag": "test"},
-        headers={"X-API-Key": ApiKey.SOME_USER},
+        headers={API_KEY_HEADER_FIELD: ApiKey.SOME_USER},
     )
     assert response.status_code == HTTPStatus.OK
     expected_json = {
@@ -51,7 +52,7 @@ async def test_dataset_tag_new_json(
     response = await py_api.post(
         f"/datasets/{dataset_id}/tags",
         json={"tag": "test"},
-        headers={"X-API-Key": ApiKey.SOME_USER},
+        headers={API_KEY_HEADER_FIELD: ApiKey.SOME_USER},
     )
     assert response.status_code == HTTPStatus.NO_CONTENT, response.json()
     assert not response.content

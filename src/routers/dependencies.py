@@ -17,8 +17,9 @@ from core.errors import AuthenticationFailedError, AuthenticationRequiredError
 from database.engine import expdb_database, user_database
 from database.users import User, is_valid_api_key_format
 
+API_KEY_HEADER_FIELD = "X-API-Key"
 api_key_scheme = APIKeyHeader(
-    name="X-API-Key",
+    name=API_KEY_HEADER_FIELD,
     scheme_name="API Key",
     description="OpenML API key for the user account.",
     auto_error=False,
@@ -68,7 +69,7 @@ async def fetch_user(
             errors=[
                 {
                     "type": "string_pattern_mismatch",
-                    "loc": ("header", "X-API-Key"),
+                    "loc": ("header", API_KEY_HEADER_FIELD),
                     "msg": "Input should be a 32 character hexidecimal string.",
                     "input": api_key,
                 },

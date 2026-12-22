@@ -6,7 +6,7 @@ import pytest
 
 from core.errors import AuthenticationFailedError, AuthenticationRequiredError
 from database.users import User
-from routers.dependencies import fetch_user, fetch_user_or_raise
+from routers.dependencies import API_KEY_HEADER_FIELD, fetch_user, fetch_user_or_raise
 from tests.users import ADMIN_USER, OWNER_USER, SOME_USER, ApiKey
 
 if TYPE_CHECKING:
@@ -44,12 +44,12 @@ async def test_fetch_user_invalid_key_raises(userdb_session: AsyncSession) -> No
 async def test_fetch_user_invalid_key_format_raises(py_api: httpx.AsyncClient) -> None:
     # could use any endpoint that requires authentication
     response = await py_api.post(
-        "/datasets/1/tags", json={"tag": "test"}, headers={"X-API-Key": "foo"}
+        "/datasets/1/tags", json={"tag": "test"}, headers={API_KEY_HEADER_FIELD: "foo"}
     )
     assert response.status_code == HTTPStatus.UNPROCESSABLE_CONTENT
     assert response.json()["type"] == "https://openml.org/problems/validation-error"
     assert response.json()["errors"][0]["input"] == "foo"
-    assert response.json()["errors"][0]["loc"] == ["header", "X-API-Key"]
+    assert response.json()["errors"][0]["loc"] == ["header", API_KEY_HEADER_FIELD]
 
 
 async def test_fetch_user_or_raise_raises_if_no_user() -> None:

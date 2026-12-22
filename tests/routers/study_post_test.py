@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from routers.dependencies import API_KEY_HEADER_FIELD
 from tests.users import ApiKey
 
 if TYPE_CHECKING:
@@ -22,7 +23,7 @@ async def test_create_task_study(py_api: httpx.AsyncClient) -> None:
             "tasks": [1, 2, 3],
             "runs": [],
         },
-        headers={"X-API-Key": ApiKey.SOME_USER},
+        headers={API_KEY_HEADER_FIELD: ApiKey.SOME_USER},
     )
     assert response.status_code == HTTPStatus.OK
     body = response.json()
