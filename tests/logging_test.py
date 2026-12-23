@@ -41,3 +41,15 @@ def test_mask_api_key_parameters(
     assert masked_key != key
     assert len(masked_key.lstrip("*")) <= max_characters_shown
     assert masked_key.count("*") >= min(len(key), min_characters_masked)
+
+
+@pytest.mark.parametrize("min_mask", [-1, 0])
+def test_mask_api_key_min_characters_masked_check(min_mask: int) -> None:
+    with pytest.raises(ValueError, match="min_characters_masked"):
+        _mask_api_key("foo", min_characters_masked=min_mask)
+
+
+@pytest.mark.parametrize("max_shown", [-1])
+def test_mask_api_key_max_characters_shown_check(max_shown: int) -> None:
+    with pytest.raises(ValueError, match=r"max_characters_shown"):
+        _mask_api_key("foo", max_characters_shown=max_shown)
