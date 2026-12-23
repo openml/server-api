@@ -18,6 +18,9 @@ api_key_pattern = re.compile(r"^[0-9a-fA-F]{32}$")
 api_key_pattern_with_test = re.compile(r"^([0-9a-fA-F]{32}|normaluser|normaluser2|abc)$")
 
 
+# Any cache used here must have a maximum size set. Since this function is called
+# with user input, an unbound cache would allow clients to grow the cache size
+# indefinitely by spamming unique strings (they need not be valid keys).
 @functools.lru_cache(maxsize=128)
 def is_valid_api_key_format(key: str) -> bool:
     """Check if key conforms to expect API key format."""
