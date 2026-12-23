@@ -32,7 +32,7 @@ def test_mask_api_key(key: str, masked_key: str) -> None:
 @given(  # type: ignore[untyped-decorator]  # 108
     key=st.text(alphabet=string.hexdigits, min_size=1),
     min_characters_masked=st.integers(min_value=1),
-    max_characters_shown=st.integers(min_value=1),
+    max_characters_shown=st.integers(min_value=0),
 )
 def test_mask_api_key_parameters(
     key: str, min_characters_masked: int, max_characters_shown: int

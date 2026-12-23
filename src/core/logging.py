@@ -85,6 +85,12 @@ def _sanitize_headers_for_logging(headers: Headers) -> dict[str, str]:
 
 
 def _mask_api_key(key: str, min_characters_masked: int = 4, max_characters_shown: int = 4) -> str:
+    if min_characters_masked <= 0:
+        msg = f"min_characters_masked must be greater than 0, is {min_characters_masked!r}"
+        raise ValueError(msg)
+    if max_characters_shown < 0:
+        msg = f"max_characters_shown must be at least 0, is {max_characters_shown!r}"
+        raise ValueError(msg)
     # the number of characters to keep is chosen for no particular reason
     if len(key) <= min_characters_masked:
         return "*" * len(key)
