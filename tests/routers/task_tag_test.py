@@ -7,6 +7,7 @@ from core.errors import TASK_NOT_FOUND_DURING_TAG, TagAlreadyExistsError, TaskNo
 from core.types import Identifier
 from database.tasks import get_tags
 from database.users import User
+from routers.dependencies import API_KEY_HEADER_FIELD
 from routers.tasks import tag_task
 from tests import constants
 from tests.conftest import TaskFactory
@@ -24,11 +25,12 @@ if TYPE_CHECKING:
     ids=["no authentication", "invalid key"],
 )
 async def test_task_tag_rejects_unauthorized(key: ApiKey, py_api: httpx.AsyncClient) -> None:
-    apikey = "" if key is None else f"?api_key={key}"
+    headers = {} if key is None else {API_KEY_HEADER_FIELD: key}
     any_task_id = 1
     response = await py_api.post(
-        f"/tasks/tag{apikey}",
+        "/tasks/tag",
         json={"task_id": any_task_id, "tag": "test"},
+        headers=headers,
     )
     assert response.status_code == HTTPStatus.UNAUTHORIZED
 

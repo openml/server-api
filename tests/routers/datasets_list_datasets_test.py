@@ -12,7 +12,7 @@ from core.errors import NoResultsError
 from core.types import Identifier
 from database.users import User
 from routers.datasets import DatasetStatusFilter, list_datasets
-from routers.dependencies import LIMIT_DEFAULT, Pagination
+from routers.dependencies import API_KEY_HEADER_FIELD, LIMIT_DEFAULT, Pagination
 from tests import constants
 from tests.users import ADMIN_USER, DATASET_130_OWNER, SOME_USER, ApiKey
 
@@ -59,6 +59,7 @@ async def test_list_data_identical(
 
     api_key = kwargs.pop("api_key")
     api_key_query = f"?api_key={api_key}" if api_key else ""
+    headers = {API_KEY_HEADER_FIELD: api_key} if api_key else {}
 
     # old style `/data/filter` encodes all filters as a path
     query = [
@@ -81,7 +82,7 @@ async def test_list_data_identical(
         kwargs.pop("status")
 
     py_response, php_response = await asyncio.gather(
-        py_api.post(f"/datasets/list{api_key_query}", json=kwargs),
+        py_api.post("/datasets/list", json=kwargs, headers=headers),
         php_api.get(uri),
     )
 

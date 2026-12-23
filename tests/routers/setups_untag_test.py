@@ -9,6 +9,7 @@ import pytest
 from sqlalchemy import text
 
 from core.errors import SetupNotFoundError, TagNotFoundError, TagNotOwnedError
+from routers.dependencies import API_KEY_HEADER_FIELD
 from routers.setups import untag_setup
 from tests.users import ADMIN_USER, OWNER_USER, SOME_USER, ApiKey
 
@@ -35,8 +36,9 @@ async def test_setup_untag_api_success(
     )
 
     response = await py_api.post(
-        f"/setup/untag?api_key={ApiKey.SOME_USER}",
+        "/setup/untag",
         json={"setup_id": 1, "tag": tag},
+        headers={API_KEY_HEADER_FIELD: ApiKey.SOME_USER},
     )
 
     assert response.status_code == HTTPStatus.OK
@@ -157,8 +159,9 @@ async def test_setup_untag_response_is_identical_when_tag_exists(
     # no commit needed and rolled back at the end of the test
     async with temporary_tags(table="setup_tag", tags=all_tags, identifier=setup_id):
         py_response = await py_api.post(
-            f"/setup/untag?api_key={api_key}",
+            "/setup/untag",
             json={"setup_id": setup_id, "tag": tag},
+            headers={API_KEY_HEADER_FIELD: api_key},
         )
 
     if py_response.status_code == HTTPStatus.OK:
@@ -200,8 +203,9 @@ async def test_setup_untag_response_is_identical_setup_doesnt_exist(
             data={"api_key": api_key, "tag": tag, "setup_id": setup_id},
         ),
         py_api.post(
-            f"/setup/untag?api_key={api_key}",
+            "/setup/untag",
             json={"setup_id": setup_id, "tag": tag},
+            headers={API_KEY_HEADER_FIELD: api_key},
         ),
     )
 
@@ -229,8 +233,9 @@ async def test_setup_untag_response_is_identical_tag_doesnt_exist(
             data={"api_key": api_key, "tag": tag, "setup_id": setup_id},
         ),
         py_api.post(
-            f"/setup/untag?api_key={api_key}",
+            "/setup/untag",
             json={"setup_id": setup_id, "tag": tag},
+            headers={API_KEY_HEADER_FIELD: api_key},
         ),
     )
 

@@ -4,7 +4,6 @@ import re
 from enum import IntEnum
 from typing import TYPE_CHECKING, Annotated, Self
 
-from pydantic import AfterValidator
 from sqlalchemy import text
 
 from config import get_config
@@ -19,22 +18,20 @@ api_key_pattern = re.compile(r"^[0-9a-fA-F]{32}$")
 api_key_pattern_with_test = re.compile(r"^([0-9a-fA-F]{32}|normaluser|normaluser2|abc)$")
 
 
-@functools.cache
-def is_valid_api_key(key: str) -> str:
-    """Raise ValueError if key is not valid, return key otherwise."""
+# Any cache used here must have a maximum size set. Since this function is called
+# with user input, an unbound cache would allow clients to grow the cache size
+# indefinitely by spamming unique strings (they need not be valid keys).
+@functools.lru_cache(maxsize=128)
+def is_valid_api_key_format(key: str) -> bool:
+    """Check if key conforms to expect API key format."""
     pattern = api_key_pattern
     if get_config().development.allow_test_api_keys:
         pattern = api_key_pattern_with_test
-    if not pattern.match(key):
-        msg = f"API key {key!r} format is not valid."
-        raise ValueError(msg)
-    return key
+    return pattern.match(key) is not None
 
 
-APIKey = Annotated[
-    str,
-    AfterValidator(is_valid_api_key),
-]
+# Type is enforced in `fetch_user` through `is_valid_api_key_format`
+APIKey = Annotated[str, "A 32 character hexidecimal string"]
 
 
 class UserGroup(IntEnum):

@@ -7,13 +7,23 @@ from collections.abc import AsyncGenerator, AsyncIterator
 from typing import Annotated
 
 from fastapi import Depends
+from fastapi.exceptions import RequestValidationError
+from fastapi.security import APIKeyHeader
 from loguru import logger
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.errors import AuthenticationFailedError, AuthenticationRequiredError
 from database.engine import expdb_database, user_database
-from database.users import APIKey, User
+from database.users import User, is_valid_api_key_format
+
+API_KEY_HEADER_FIELD = "X-API-Key"
+api_key_scheme = APIKeyHeader(
+    name=API_KEY_HEADER_FIELD,
+    scheme_name="API Key",
+    description="OpenML API key for the user account.",
+    auto_error=False,
+)
 
 
 async def _expdb_session() -> AsyncIterator[AsyncSession]:
@@ -47,12 +57,24 @@ async def userdb_session(
 
 
 async def fetch_user(
-    api_key: APIKey | None = None,
-    user_data: Annotated[AsyncSession | None, Depends(userdb_session)] = None,
+    user_data: Annotated[AsyncSession, Depends(userdb_session)],
+    api_key: Annotated[str | None, Depends(api_key_scheme)] = None,
 ) -> AsyncGenerator[User | None]:
-    if not (api_key and user_data):
+    if api_key is None:
         yield None
         return
+
+    if not is_valid_api_key_format(api_key):
+        raise RequestValidationError(
+            errors=[
+                {
+                    "type": "string_pattern_mismatch",
+                    "loc": ("header", API_KEY_HEADER_FIELD),
+                    "msg": "Input should be a 32 character hexidecimal string.",
+                    "input": api_key,
+                },
+            ],
+        )
 
     user = await User.fetch(api_key, user_data)
     masked_key = api_key[-4:]

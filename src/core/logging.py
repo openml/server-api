@@ -9,8 +9,10 @@ from typing import TYPE_CHECKING
 from loguru import logger
 
 from config import LoggingConfiguration
+from routers.dependencies import API_KEY_HEADER_FIELD
 
 if TYPE_CHECKING:
+    from starlette.datastructures import Headers
     from starlette.requests import Request
     from starlette.responses import Response
 
@@ -73,6 +75,29 @@ async def log_request_duration(
     return response
 
 
+def _sanitize_headers_for_logging(headers: Headers) -> dict[str, str]:
+    """Remove or mask sensitive information from HTTP headers."""
+    copy = dict(headers.items())
+    api_field = API_KEY_HEADER_FIELD.lower()
+    if api_field in copy:
+        copy[api_field] = _mask_api_key(copy[api_field])
+    return copy
+
+
+def _mask_api_key(key: str, min_characters_masked: int = 4, max_characters_shown: int = 4) -> str:
+    if min_characters_masked <= 0:
+        msg = f"min_characters_masked must be greater than 0, is {min_characters_masked!r}"
+        raise ValueError(msg)
+    if max_characters_shown < 0:
+        msg = f"max_characters_shown must be at least 0, is {max_characters_shown!r}"
+        raise ValueError(msg)
+    # the number of characters to keep is chosen for no particular reason
+    if len(key) <= min_characters_masked:
+        return "*" * len(key)
+    mask = "*" * max(min_characters_masked, len(key) - max_characters_shown)
+    return mask + key[len(mask) :]
+
+
 async def request_response_logger(
     request: Request,
     call_next: Callable[[Request], Awaitable[Response]],
@@ -81,7 +106,7 @@ async def request_response_logger(
     logger.info(
         "request",
         url=request.url,
-        headers=request.headers,
+        headers=_sanitize_headers_for_logging(request.headers),
         cookies=request.cookies,
         path_params=request.path_params,
         query_params=request.query_params,
@@ -90,7 +115,7 @@ async def request_response_logger(
     logger.info(
         "response",
         status_code=response.status_code,
-        headers=response.headers,
+        headers=_sanitize_headers_for_logging(response.headers),
         media_type=response.media_type,
     )
     return response

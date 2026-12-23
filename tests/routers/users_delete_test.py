@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import (  # noqa: TC002 used at runtime by pytest fi
 from core.errors import AccountHasResourcesError, ForbiddenError, UserNotFoundError
 from core.types import Identifier
 from database.users import UserGroup
+from routers.dependencies import API_KEY_HEADER_FIELD
 from routers.users import delete_user_account
 from tests.users import ADMIN_USER, OWNER_USER, SOME_USER, ApiKey
 
@@ -76,7 +77,7 @@ async def test_delete_user_api_success_self_delete(
 
     response = await py_api.delete(
         f"/users/{disposable_user.user_id}",
-        params={"api_key": disposable_user.api_key},
+        headers={API_KEY_HEADER_FIELD: disposable_user.api_key},
     )
     assert response.status_code == HTTPStatus.NO_CONTENT
     assert response.content == b""
@@ -101,7 +102,7 @@ async def test_delete_user_api_success_admin_deletes_disposable_user(
 ) -> None:
     response = await py_api.delete(
         f"/users/{disposable_user.user_id}",
-        params={"api_key": ApiKey.ADMIN},
+        headers={API_KEY_HEADER_FIELD: ApiKey.ADMIN},
     )
     assert response.status_code == HTTPStatus.NO_CONTENT
     assert response.content == b""

@@ -6,6 +6,7 @@ from sqlalchemy import text
 
 from core.errors import StudyConflictError
 from core.types import Identifier
+from routers.dependencies import API_KEY_HEADER_FIELD
 from routers.schemas.study import StudyType
 from tests.users import ApiKey
 
@@ -28,8 +29,9 @@ async def _attach_tasks_to_study(
         params={"study_id": study_id},
     )
     return await py_api.post(
-        f"/studies/attach?api_key={api_key}",
+        "/studies/attach",
         json={"study_id": study_id, "entity_ids": task_ids},
+        headers={API_KEY_HEADER_FIELD: api_key},
     )
 
 

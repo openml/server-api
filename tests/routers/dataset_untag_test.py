@@ -21,6 +21,7 @@ from sqlalchemy import text
 
 from core.errors import DatasetNotFoundError, TagNotFoundError, TagNotOwnedError
 from routers.datasets import untag_dataset
+from routers.dependencies import API_KEY_HEADER_FIELD
 from tests.users import ADMIN_USER, SOME_USER, ApiKey
 
 if TYPE_CHECKING:
@@ -39,7 +40,8 @@ async def test_dataset_untag_success(
     )
 
     response = await py_api.delete(
-        f"/datasets/{dataset_id}/tag?api_key={ApiKey.SOME_USER}&tag={tag}",
+        f"/datasets/{dataset_id}/tag?tag={tag}",
+        headers={API_KEY_HEADER_FIELD: ApiKey.SOME_USER},
     )
 
     assert response.status_code == HTTPStatus.NO_CONTENT
@@ -135,7 +137,9 @@ async def test_dataset_untag_success_is_identical(
         table="dataset_tag", tags=[tag, *existing_tags], identifier=dataset_id
     ):
         py_response = await py_api.post(
-            f"/datasets/untag?api_key={ApiKey.OWNER_USER}", json={"tag": tag, "data_id": dataset_id}
+            "/datasets/untag",
+            json={"tag": tag, "data_id": dataset_id},
+            headers={API_KEY_HEADER_FIELD: ApiKey.OWNER_USER},
         )
 
     assert py_response.status_code == php_response.status_code
@@ -152,7 +156,9 @@ async def test_dataset_untag_tag_does_not_exist_is_identical(
 
     py_response, php_response = await asyncio.gather(
         py_api.post(
-            f"/datasets/untag?api_key={ApiKey.OWNER_USER}", json={"tag": tag, "data_id": dataset_id}
+            "/datasets/untag",
+            json={"tag": tag, "data_id": dataset_id},
+            headers={API_KEY_HEADER_FIELD: ApiKey.OWNER_USER},
         ),
         php_api.post(
             f"/data/untag?api_key={ApiKey.OWNER_USER}", data={"tag": tag, "data_id": dataset_id}
@@ -178,7 +184,9 @@ async def test_dataset_untag_dataset_does_not_exist_is_identical(
 
     py_response, php_response = await asyncio.gather(
         py_api.post(
-            f"/datasets/untag?api_key={ApiKey.OWNER_USER}", json={"tag": tag, "data_id": dataset_id}
+            "/datasets/untag",
+            json={"tag": tag, "data_id": dataset_id},
+            headers={API_KEY_HEADER_FIELD: ApiKey.OWNER_USER},
         ),
         php_api.post(
             f"/data/untag?api_key={ApiKey.OWNER_USER}", data={"tag": tag, "data_id": dataset_id}
@@ -210,7 +218,9 @@ async def test_dataset_untag_tag_not_owned_is_identical(
 
     async with temporary_tags(table="dataset_tag", tags=[tag], identifier=dataset_id):
         py_response = await py_api.post(
-            f"/datasets/untag?api_key={ApiKey.SOME_USER}", json={"tag": tag, "data_id": dataset_id}
+            "/datasets/untag",
+            json={"tag": tag, "data_id": dataset_id},
+            headers={API_KEY_HEADER_FIELD: ApiKey.SOME_USER},
         )
 
     assert py_response.status_code == HTTPStatus.FORBIDDEN
