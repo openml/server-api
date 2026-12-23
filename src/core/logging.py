@@ -80,9 +80,16 @@ def _sanitize_headers_for_logging(headers: Headers) -> dict[str, str]:
     copy = dict(headers.items())
     api_field = API_KEY_HEADER_FIELD.lower()
     if api_field in copy:
-        # the number of characters to keep is chosen for no particular reason
-        copy[api_field] = "*" * 28 + copy[api_field][28:]
+        copy[api_field] = _mask_api_key(copy[api_field])
     return copy
+
+
+def _mask_api_key(key: str, min_characters_masked: int = 4, max_characters_shown: int = 4) -> str:
+    # the number of characters to keep is chosen for no particular reason
+    if len(key) <= min_characters_masked:
+        return "*" * len(key)
+    mask = "*" * max(min_characters_masked, len(key) - max_characters_shown)
+    return mask + key[len(mask) :]
 
 
 async def request_response_logger(
