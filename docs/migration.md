@@ -52,6 +52,8 @@ The URIs provided through `type` _will_ be resolvable in the future, providing a
 
     In some cases the JSON endpoints previously returned XML ([example](https://github.com/openml/OpenML/issues/1200)), the new API always returns JSON.
 
+For unexpected server errors (`500`), the response also contains a `request_id`. Please include it when you report the error.
+
 ### HTTP Status Codes
 There are several cases where the PHP server did not provide semantically correct status codes.
 The Python server aims to correct that.

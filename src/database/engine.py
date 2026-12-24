@@ -24,6 +24,8 @@ def _create_engine(db_config: DatabaseConfiguration) -> AsyncEngine:
         db_url,
         echo=db_config.echo,
         pool_recycle=3600,
+        # Keep query parameters, such as API keys, out of error messages and logs.
+        hide_parameters=True,
     )
 
 
