@@ -101,6 +101,9 @@ Through middleware, three additional log entries are automatically written for e
  - the response to the request after processing the request
  - processing time of the request after processing the request
 
+If the request fails with an unhandled exception, the exception and its traceback are logged instead of the last two entries.
+The client then receives a generic `500` response with a `request_id`, which you can use to find the matching log entries.
+
 !!! info "Take a peek"
 
     If you have a locally running API container, you can have a look at the logging produced with `docker compose logs python-api`.

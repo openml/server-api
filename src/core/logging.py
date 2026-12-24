@@ -30,7 +30,9 @@ def setup_log_sinks(*configurations: LoggingConfiguration) -> None:
             conf.pop("rotation", None)
             conf.pop("retention", None)
             conf.pop("compression", None)
-        logger.add(sink, **conf)
+        # `diagnose` writes the values of local variables to the log when an exception
+        # is logged, which may include sensitive data such as API keys.
+        logger.add(sink, diagnose=False, **conf)
 
 
 async def add_request_context_to_log(
@@ -39,6 +41,8 @@ async def add_request_context_to_log(
 ) -> Response:
     """Add a unique request id to each log call."""
     identifier = uuid.uuid4().hex
+    # Also store it on the request, for code that runs outside of this logging context.
+    request.state.request_id = identifier
     with logger.contextualize(
         request_id=identifier,
         method=request.method,
@@ -102,7 +106,7 @@ async def request_response_logger(
     request: Request,
     call_next: Callable[[Request], Awaitable[Response]],
 ) -> Response:
-    """Log the incoming request and outgoing response."""
+    """Log the incoming request and outgoing response, or the exception if there is none."""
     logger.info(
         "request",
         url=request.url,
@@ -111,7 +115,13 @@ async def request_response_logger(
         path_params=request.path_params,
         query_params=request.query_params,
     )
-    response: Response = await call_next(request)
+    try:
+        response: Response = await call_next(request)
+    except Exception:
+        # The exception handler runs outside of the middleware, so we log it here
+        # to make sure that the log entry has the context of the request.
+        logger.exception("Unhandled exception while processing the request.")
+        raise
     logger.info(
         "response",
         status_code=response.status_code,

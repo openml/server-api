@@ -18,6 +18,7 @@ from config import (
 from core.errors import (
     ProblemDetailError,
     problem_detail_exception_handler,
+    unhandled_exception_handler,
     validation_exception_handler,
 )
 from core.logging import (
@@ -102,6 +103,7 @@ def create_api(configuration: Configuration | None = None) -> FastAPI:
 
     app.add_exception_handler(ProblemDetailError, problem_detail_exception_handler)  # type: ignore[arg-type]
     app.add_exception_handler(RequestValidationError, validation_exception_handler)  # type: ignore[arg-type]
+    app.add_exception_handler(Exception, unhandled_exception_handler)
 
     logger.info("Adding routers to app")
     app.include_router(datasets_router)

@@ -114,6 +114,28 @@ def validation_exception_handler(
     )
 
 
+def unhandled_exception_handler(
+    request: Request,
+    exc: Exception,  # noqa: ARG001
+) -> JSONResponse:
+    """FastAPI exception handler for any exception without a more specific handler.
+
+    Returns a RFC 9457 compliant response without details about the exception.
+    The `request_id` can be used to find the exception in the logs.
+    """
+    return JSONResponse(
+        status_code=HTTPStatus.INTERNAL_SERVER_ERROR,
+        content={
+            "type": InternalError.uri,
+            "title": InternalError.title,
+            "status": HTTPStatus.INTERNAL_SERVER_ERROR,
+            "detail": "An unexpected error occurred.",
+            "request_id": request.state.request_id,
+        },
+        media_type="application/problem+json",
+    )
+
+
 # =============================================================================
 # Dataset Errors
 # =============================================================================
