@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+import database.datasets
 from core.errors import DatasetAdminOnlyError, DatasetNotOwnedError
 from core.types import Identifier
 from routers.datasets import update_dataset_status
@@ -80,6 +81,22 @@ async def test_dataset_status_update_deactivated_to_active(
         expdb=expdb_session,
     )
     assert result == {"dataset_id": dataset_id, "status": DatasetStatus.ACTIVE}
+
+
+@pytest.mark.mut
+async def test_dataset_status_update_activate_after_deactivated_in_preparation(
+    expdb_session: AsyncSession,
+) -> None:
+    """A dataset which was never active before it was deactivated can be activated."""
+    dataset_id = next(iter(constants.IN_PREPARATION_ID))
+    for status in (DatasetStatus.DEACTIVATED, DatasetStatus.ACTIVE):
+        await update_dataset_status(
+            dataset_id=dataset_id,
+            status=status,
+            user=ADMIN_USER,
+            expdb=expdb_session,
+        )
+        assert await database.datasets.get_status(dataset_id, expdb_session) == status
 
 
 @pytest.mark.parametrize("dataset_id", [1, 33, 131])

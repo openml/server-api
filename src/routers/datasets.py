@@ -471,7 +471,7 @@ async def update_dataset_status(
     #  - in preparation => active  (add a row)
     #  - in preparation => deactivated  (add a row)
     #  - active => deactivated  (add a row)
-    #  - deactivated => active  (delete a row)
+    #  - deactivated => active  (delete a row, and add one if it was never active)
     if current_status == DatasetStatus.IN_PREPARATION or status == DatasetStatus.DEACTIVATED:
         await database.datasets.update_status(
             dataset_id,
@@ -481,6 +481,14 @@ async def update_dataset_status(
         )
     elif current_status == DatasetStatus.DEACTIVATED:
         await database.datasets.remove_deactivated_status(dataset_id, expdb)
+        # A dataset that was deactivated while in preparation has no 'active' row to fall back to.
+        if await database.datasets.get_status(dataset_id, expdb) != DatasetStatus.ACTIVE:
+            await database.datasets.update_status(
+                dataset_id,
+                status,
+                user_id=user.user_id,
+                session=expdb,
+            )
     else:
         msg = f"Unknown status transition: {current_status} -> {status}"
         raise InternalError(msg)
