@@ -138,17 +138,22 @@ async def create_study(
         msg = f"Study alias {study.alias} already exists."
         raise StudyAliasExistsError(msg)
     study_id = await database.studies.create(study, user, expdb)
-    if study.main_entity_type == StudyType.TASK:
-        for task_id in study.tasks:
-            await database.studies.attach_task(task_id, study_id, user, expdb)
-    if study.main_entity_type == StudyType.RUN:
-        for run_id in study.runs:
-            await database.studies.attach_run(
-                run_id=run_id,
-                study_id=study_id,
-                user=user,
-                expdb=expdb,
-            )
+    # As with attaching, we let the database handle the constraints on whether
+    # the entities exist and are listed only once.
+    try:
+        if study.main_entity_type == StudyType.TASK:
+            for task_id in study.tasks:
+                await database.studies.attach_task(task_id, study_id, user, expdb)
+        if study.main_entity_type == StudyType.RUN:
+            for run_id in study.runs:
+                await database.studies.attach_run(
+                    run_id=run_id,
+                    study_id=study_id,
+                    user=user,
+                    expdb=expdb,
+                )
+    except ValueError as e:
+        raise StudyConflictError(str(e)) from e
     logger.info(
         "User {user_id} created study {study_id}.",
         study_id=study_id,
