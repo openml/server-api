@@ -1,11 +1,15 @@
+import io
 import string
 
+import httpx
 import hypothesis
 import pytest
+from fastapi import FastAPI
 from hypothesis import given
 from hypothesis import strategies as st
+from loguru import logger
 
-from core.logging import _mask_api_key
+from core.logging import _mask_api_key, request_response_logger
 
 
 @pytest.mark.parametrize(
@@ -53,3 +57,19 @@ def test_mask_api_key_min_characters_masked_check(min_mask: int) -> None:
 def test_mask_api_key_max_characters_shown_check(max_shown: int) -> None:
     with pytest.raises(ValueError, match=r"max_characters_shown"):
         _mask_api_key("foo", max_characters_shown=max_shown)
+
+
+async def test_request_logger_omits_api_key_from_url() -> None:
+    app = FastAPI()
+    app.middleware("http")(request_response_logger)
+    log = io.StringIO()
+    sink = logger.add(log, serialize=True)
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        await client.get("/datasets/1?api_key=key-one&tag=foo&api_key=key-two")
+    logger.remove(sink)
+
+    assert '"url": "http://test/datasets/1?tag=foo"' in log.getvalue()
+    assert '"query_params": "tag=foo"' in log.getvalue()
+    assert "key-one" not in log.getvalue()
+    assert "key-two" not in log.getvalue()
