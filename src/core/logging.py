@@ -103,13 +103,15 @@ async def request_response_logger(
     call_next: Callable[[Request], Awaitable[Response]],
 ) -> Response:
     """Log the incoming request and outgoing response."""
+    # Clients may still send their key in the URL, as the old API required.
+    url = request.url.remove_query_params("api_key")
     logger.info(
         "request",
-        url=request.url,
+        url=url,
         headers=_sanitize_headers_for_logging(request.headers),
         cookies=request.cookies,
         path_params=request.path_params,
-        query_params=request.query_params,
+        query_params=url.query,
     )
     response: Response = await call_next(request)
     logger.info(
