@@ -1,9 +1,10 @@
 import re
 from collections.abc import Sequence
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Literal, cast
 
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 
 from core.types import Identifier
 from database.models.base import UntypedRow
@@ -111,21 +112,40 @@ async def create(study: CreateStudy, user: User, expdb: AsyncSession) -> int:
     return cast("int", study_id)
 
 
+def _describe_link_error(error: Exception, entity: Literal["task", "run"]) -> str | None:
+    """Describe why the `entity` could not be linked to a study, or None if it is unknown."""
+    msg = str(error)
+    if match := re.search(rf"Duplicate entry '(\d+)-(\d+)' for key '{entity}_study.PRIMARY'", msg):
+        name = entity.capitalize()
+        return f"{name} {match.group(2)} is already attached to study {match.group(1)}."
+    if "a foreign key constraint fails" in msg:
+        # The message and exception have no information about which entity is invalid.
+        return f"One or more of the {entity}s do not exist."
+    if f"Out of range value for column '{entity}_id'" in msg:
+        return f"One specified ids is not in the valid range of {entity} ids."
+    return None
+
+
 async def attach_task(
     task_id: Identifier,
     study_id: Identifier,
     user: User,
     expdb: AsyncSession,
 ) -> None:
-    await expdb.execute(
-        text(
-            """
-            INSERT INTO task_study (study_id, task_id, uploader)
-            VALUES (:study_id, :task_id, :user_id)
-            """,
-        ),
-        params={"study_id": study_id, "task_id": task_id, "user_id": user.user_id},
-    )
+    try:
+        await expdb.execute(
+            text(
+                """
+                INSERT INTO task_study (study_id, task_id, uploader)
+                VALUES (:study_id, :task_id, :user_id)
+                """,
+            ),
+            params={"study_id": study_id, "task_id": task_id, "user_id": user.user_id},
+        )
+    except DBAPIError as e:
+        if msg := _describe_link_error(e, "task"):
+            raise ValueError(msg) from e
+        raise
 
 
 async def attach_run(
@@ -135,15 +155,20 @@ async def attach_run(
     user: User,
     expdb: AsyncSession,
 ) -> None:
-    await expdb.execute(
-        text(
-            """
-            INSERT INTO run_study (study_id, run_id, uploader)
-            VALUES (:study_id, :run_id, :user_id)
-            """,
-        ),
-        params={"study_id": study_id, "run_id": run_id, "user_id": user.user_id},
-    )
+    try:
+        await expdb.execute(
+            text(
+                """
+                INSERT INTO run_study (study_id, run_id, uploader)
+                VALUES (:study_id, :run_id, :user_id)
+                """,
+            ),
+            params={"study_id": study_id, "run_id": run_id, "user_id": user.user_id},
+        )
+    except DBAPIError as e:
+        if msg := _describe_link_error(e, "run"):
+            raise ValueError(msg) from e
+        raise
 
 
 async def attach_tasks(
@@ -164,18 +189,10 @@ async def attach_tasks(
             ),
             params=[{"study_id": s, "task_id": t, "user_id": u} for s, t, u in to_link],
         )
-    except Exception as e:
-        (msg,) = e.args
-        if match := re.search(r"Duplicate entry '(\d+)-(\d+)' for key 'task_study.PRIMARY'", msg):
-            msg = f"Task {match.group(2)} is already attached to study {match.group(1)}."
-        elif "a foreign key constraint fails" in msg:
-            # The message and exception have no information about which task is invalid.
-            msg = "One or more of the tasks do not exist."
-        elif "Out of range value for column 'task_id'" in msg:
-            msg = "One specified ids is not in the valid range of task ids."
-        else:
-            raise
-        raise ValueError(msg) from e
+    except DBAPIError as e:
+        if msg := _describe_link_error(e, "task"):
+            raise ValueError(msg) from e
+        raise
 
 
 async def attach_runs(
