@@ -63,6 +63,7 @@ async def test_create_task_study(py_api: httpx.AsyncClient) -> None:
     [
         ({"tasks": [80123]}, "One or more of the tasks do not exist."),
         ({"tasks": [1, 1]}, r"Task 1 is already attached to study \d+\."),
+        ({"tasks": [2**40]}, "One specified ids is not in the valid range of task ids."),
         (
             {"main_entity_type": "run", "runs": [80123]},
             "One or more of the runs do not exist.",
@@ -71,8 +72,19 @@ async def test_create_task_study(py_api: httpx.AsyncClient) -> None:
             {"main_entity_type": "run", "runs": [24, 24]},
             r"Run 24 is already attached to study \d+\.",
         ),
+        (
+            {"main_entity_type": "run", "runs": [2**40]},
+            "One specified ids is not in the valid range of run ids.",
+        ),
     ],
-    ids=["missing task", "duplicate task", "missing run", "duplicate run"],
+    ids=[
+        "missing task",
+        "duplicate task",
+        "out of range task",
+        "missing run",
+        "duplicate run",
+        "out of range run",
+    ],
 )
 async def test_create_study_with_invalid_entities_raises(
     entities: dict[str, Any],
